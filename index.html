@@ -3,12 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chiến sĩ nhí diệt muỗi</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Font tải không chặn trang: mạng yếu thì trang vẫn hiện ngay bằng font hệ thống -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet"></noscript>
+    <title>Món quà yêu thương</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2316a34a%22/%3E%3Cpath d=%22M32 26C20 26 17 12 26 12c5 0 6 8 6 14z%22 fill=%22%23fde047%22 stroke=%22%23f59e0b%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M32 26c12 0 15-14 6-14-5 0-6 8-6 14z%22 fill=%22%23fde047%22 stroke=%22%23f59e0b%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2214%22 y=%2233%22 width=%2236%22 height=%2222%22 rx=%223%22 fill=%22%23f97316%22/%3E%3Crect x=%2210%22 y=%2226%22 width=%2244%22 height=%2210%22 rx=%223%22 fill=%22%23fb923c%22/%3E%3Crect x=%2229%22 y=%2226%22 width=%226%22 height=%2229%22 fill=%22%23fde047%22/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 
     <!-- =====================================================================
          CẤU HÌNH NHẠC NỀN  (sửa ngay tại đây)
@@ -22,31 +19,22 @@
         const BACKGROUND_MUSIC_VOLUME = 0.4;  // Âm lượng nhạc nền: 0.0 (tắt) -> 1.0 (to nhất)
 
         // ===== CẤU HÌNH TRÒ CHƠI (sửa ngay tại đây) =====
-        const MOSQUITO_IMG = "muoi.png";   // Ảnh con muỗi (đặt cùng thư mục với file HTML này)
+        // Ảnh các món quà (đặt cùng thư mục với file HTML này). Món quà thứ i đi cùng phép tính thứ i trong EXPRESSIONS.
+        const GIFT_IMGS = ["mon-qua1.png", "mon-qua2.png", "mon-qua3.png", "mon-qua4.png", "mon-qua5.png", "mon-qua6.png"];
         const TARGET = 4;                  // Kết quả cần tìm (số được làm nổi bật trong câu hỏi)
         const START_IMG = "anh-bat-dau.jpg"; // Ảnh minh họa ở màn hình bắt đầu (đặt cùng thư mục với file HTML này)
+        // ===== LƯU KẾT QUẢ CÁC NHÓM =====
+        // Dán đường dẫn "ứng dụng web" của Google Apps Script vào đây (xem hướng dẫn trong file apps-script.gs).
+        // Để trống "" = chỉ lưu kết quả trên chính máy này (dùng khi chạy thử).
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKffGVPxbHke5BHOvxwSUjVb4QLp_igLNrkWRCz6NrzExm48RDl2OQEh7_6PsHBDS1fQ/exec";
+        const NUM_GROUPS = 17;             // Số nhóm (khớp với các nút nhom-1 ... nhom-17)
         const TOAST_MS = 3800;             // Thời gian hiện thông báo "Chưa đúng..." (mili giây)
-        const STARS_3_MAX_WRONG = 0;       // Nhầm tối đa bao nhiêu con để được 3 sao (0 = không nhầm con nào)
-        const STARS_2_MAX_WRONG = 1;       // Nhầm tối đa bao nhiêu con để được 2 sao (nhầm nhiều hơn = 1 sao)
-        const MOSQUITO_SPEED = 1.0;        // Tốc độ bay: 1.0 = mặc định, 0.6 = chậm hơn, 1.5 = nhanh hơn
-        // Các phép tính trên mỗi con muỗi (dạng "số + số" hoặc "số - số"). Kết quả được tính tự động.
+        const STARS_3_MAX_WRONG = 0;       // Nhầm tối đa bao nhiêu món quà để được 3 sao (0 = không nhầm món nào)
+        const STARS_2_MAX_WRONG = 1;       // Nhầm tối đa bao nhiêu món quà để được 2 sao (nhầm nhiều hơn = 1 sao)
+        const GIFT_SPEED = 1.0;        // Tốc độ trôi của các món quà: 1.0 = mặc định, 0.6 = chậm hơn, 1.5 = nhanh hơn
+        // Các phép tính trên mỗi món quà (dạng "số + số" hoặc "số - số"). Kết quả được tính tự động.
         const EXPRESSIONS = ["4 - 0", "5 + 1", "2 + 4", "3 + 1", "6 - 2", "4 + 0"];
 
-        // Vị trí khung ghi phép tính trên ảnh con muỗi (tính theo % của ảnh 360x360)
-        const LABEL_BOX = { left: 25, top: 54.2, width: 57.8, height: 22.8 };
-
-        // ===== Tải trước ảnh ngay khi mở trang: nút BẮT ĐẦU chỉ bật khi ảnh con muỗi đã sẵn sàng =====
-        const PRELOAD_MAX_WAIT_MS = 10000;   // mạng quá yếu: chờ tối đa bấy nhiêu mili giây rồi vẫn cho chơi
-        const preloaded = [];                // giữ tham chiếu để trình duyệt không bỏ ảnh đã tải
-        const preloadImg = src => new Promise(resolve => {
-            if (!src) return resolve();
-            const im = new Image(); preloaded.push(im);
-            im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(resolve); };
-            im.onerror = resolve;            // thiếu file ảnh: game vẫn chạy bằng hình muỗi vẽ tạm
-            im.src = src;
-        });
-        preloadImg(START_IMG);               // ảnh màn hình bắt đầu: tải song song, không bắt chờ
-        const assetsReady = Promise.race([preloadImg(MOSQUITO_IMG), new Promise(r => setTimeout(r, PRELOAD_MAX_WAIT_MS))]);
     </script>
 
     <style>
@@ -102,18 +90,20 @@
         .cloud::before { width: 42%; height: 120%; left: 14%; bottom: 30%; }
         .cloud::after { width: 32%; height: 90%; left: 46%; bottom: 35%; }
 
-        .muoi { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
-        .muoi-inner { position: relative; width: 100%; animation: bob .5s ease-in-out infinite alternate; }
-        .muoi img { width: 100%; display: block; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(0,0,0,.18)); }
-        .calc {
-            position: absolute; display: flex; align-items: center; justify-content: center; white-space: nowrap;
-            font-weight: 900; line-height: 1; color: #0f172a; font-size: calc(var(--w) * .2);
+        .gift { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+        .gift-inner { position: relative; width: 100%; animation: bob .5s ease-in-out infinite alternate; }
+        .gift img { width: 100%; display: block; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(0,0,0,.22)); }
+        /* nhãn phép tính dán ở phía dưới món quà */
+        .tag {
+            position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); white-space: nowrap;
+            padding: .16em .5em .2em; background: #fff; border: 3px solid #0f172a; border-radius: calc(var(--w) * .05);
+            font-weight: 900; line-height: 1; color: #0f172a; font-size: calc(var(--w) * .17);
+            box-shadow: 0 3px 0 rgba(15, 23, 42, .3);
         }
-        /* nếu thiếu ảnh: vẽ thân muỗi đơn giản + khung trắng */
+        /* nếu thiếu ảnh: vẽ hộp quà đơn giản */
         .noimg img { display: none; }
-        .noimg::before { content: ''; position: absolute; left: 28%; top: 6%; width: 44%; height: 50%; background: #9ca3af; border-radius: 50%; }
-        .noimg .calc { background: #fff; border: 3px solid #111; border-radius: 6px; }
-        .muoi.gone .muoi-inner { animation: vanish .6s ease-in forwards; }
+        .noimg::before { content: ''; position: absolute; left: 16%; top: 6%; width: 68%; height: 68%; background: #fb7185; border: 4px solid #fff; border-radius: 12%; }
+        .gift.gone .gift-inner { animation: vanish .6s ease-in forwards; }
 
         .burst {
             position: absolute; z-index: 3; width: clamp(90px, 10vw, 150px); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
@@ -146,6 +136,76 @@
         .panel h1 { margin: 0 0 6px; font-size: clamp(28px, 4.5vw, 52px); color: #16a34a; line-height: 1.1; }
         .panel h2 { margin: 0 0 4px; font-size: clamp(24px, 3.6vw, 42px); color: #16a34a; line-height: 1.15; }
         .panel p { margin: 8px 0; font-weight: 800; font-size: clamp(15px, 1.9vw, 22px); color: #475569; }
+        body.nq #question { display: none; }   /* màn hình chọn nhóm / kết quả giáo viên: chưa hiện câu hỏi */
+        .brandwrap { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .gchip {
+            display: none; background: rgba(255,255,255,.22); border-radius: 999px; padding: 3px 18px; white-space: nowrap;
+            font-weight: 900; font-size: clamp(14px, 1.9vw, 24px);
+        }
+        .gchip.show { display: block; }
+        .gchip b { color: #fde047; font-size: 1.2em; margin-left: .1em; }
+
+        /* ---------- Màn hình kết quả của giáo viên ---------- */
+        #teacherScreen { container-type: size; padding: 10px; }
+        .teacher-panel {
+            width: min(100vw - 20px, 1120px); max-width: none; max-height: calc(100vh - 100px);   /* dự phòng cho trình duyệt cũ */
+            width: min(100cqw - 20px, 1120px); max-height: calc(100cqh - 20px);
+            overflow: auto; padding: 14px 18px; text-align: left;
+        }
+        .t-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+        .teacher-panel h2 { margin: 0; font-size: clamp(22px, 3vw, 36px); }
+        .t-sum { font-weight: 800; color: #475569; font-size: clamp(13px, 1.5vw, 18px); }
+        .t-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; }
+        .tbtn {
+            --c: #16a34a; --d: #15803d; border: 0; border-radius: 12px; padding: 9px 16px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
+            background: var(--c); box-shadow: 0 4px 0 var(--d); font-size: clamp(14px, 1.5vw, 18px);
+        }
+        .tbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--d); }
+        .tbtn:disabled { opacity: .55; cursor: default; }
+        .tbtn.red { --c: #dc2626; --d: #991b1b; }
+        .tbtn.gray { --c: #64748b; --d: #475569; margin-left: auto; }
+        .t-status:empty { display: none; }
+        .t-status { margin-bottom: 6px; font-weight: 800; font-size: clamp(13px, 1.4vw, 17px); color: #64748b; }
+        .t-status.err { color: #dc2626; }
+        .t-status.ok { color: #16a34a; }
+        .t-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .tc { border: 3px dashed #cbd5e1; border-radius: 16px; padding: 6px 8px 8px; text-align: center; background: #f8fafc; color: #94a3b8; font-weight: 800; }
+        .tc .n { display: block; font-size: clamp(16px, 1.8vw, 22px); font-weight: 900; }
+        .tc .stars { display: flex; justify-content: center; gap: 3px; margin: 3px 0; min-height: 28px; align-items: center; }
+        .tc .stars svg { width: 28px; height: 28px; overflow: visible; }
+        .tc .stars path { fill: #e2e8f0; stroke: #cbd5e1; stroke-width: 6; stroke-linejoin: round; }
+        .tc .stars .on path { fill: #fde047; stroke: #f59e0b; }
+        .tc .w { display: block; font-size: clamp(13px, 1.4vw, 16px); }
+        .tc.done { border-style: solid; background: #fff; color: #1e293b; }
+        .tc.s3 { border-color: #16a34a; }
+        .tc.s2 { border-color: #f59e0b; }
+        .tc.s1 { border-color: #f97316; }
+
+        /* ---------- Màn hình chọn nhóm ---------- */
+        #groupScreen { container-type: size; padding: 10px; }
+        .group-panel {
+            width: min(100vw - 20px, 960px); max-width: none; max-height: calc(100vh - 150px);   /* dự phòng cho trình duyệt cũ */
+            width: min(100cqw - 20px, 960px); max-height: calc(100cqh - 20px);
+            overflow: auto; padding: clamp(12px, 3cqh, 26px) clamp(14px, 3cqw, 34px);
+        }
+        .group-panel h2 { margin: 0 0 clamp(8px, 2cqh, 18px); font-size: clamp(22px, min(4cqw, 7cqh), 44px); }
+        .group-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.8cqh, 16px); }
+        .grp {
+            --c: #f97316; --d: #c2410c;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .05em;
+            height: clamp(54px, 15cqh, 112px); border: 0; border-radius: 18px; cursor: pointer; font: inherit; color: #fff;
+            background: var(--c); box-shadow: 0 5px 0 var(--d); transition: transform .08s, box-shadow .08s;
+        }
+        .grp:hover { filter: brightness(1.08); }
+        .grp:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--d); }
+        .grp small { font-weight: 800; letter-spacing: 1px; font-size: clamp(10px, 2.3cqh, 16px); opacity: .9; line-height: 1; }
+        .grp b { font-weight: 900; font-size: clamp(24px, 7.5cqh, 54px); line-height: 1; }
+        .grp:nth-child(5n+2) { --c: #16a34a; --d: #15803d; }
+        .grp:nth-child(5n+3) { --c: #2563eb; --d: #1d4ed8; }
+        .grp:nth-child(5n+4) { --c: #db2777; --d: #9d174d; }
+        .grp:nth-child(5n+5) { --c: #7c3aed; --d: #5b21b6; }
+        @media (max-width: 760px) { .group-grid { grid-template-columns: repeat(4, 1fr); } }
+
         /* ---------- Màn hình bắt đầu: tiêu đề phía trên, ảnh to bên dưới, nút nổi trên ảnh ---------- */
         #startScreen { container-type: size; padding: 10px; }
         .start-card {
@@ -161,7 +221,6 @@
             padding: .25em 1.4em; font-size: clamp(18px, 2.5vw, 32px); border: 3px solid #fff; line-height: 1.25;
             animation: btnPulse 1.6s ease-in-out infinite;
         }
-        .btn.start-btn:disabled { background: #94a3b8; box-shadow: 0 6px 0 #64748b; cursor: wait; animation: none; }
         .btn.start-btn:active { animation: none; transform: translateX(-50%) translateY(4px); }
 
         .btn {
@@ -211,6 +270,7 @@
             font-size: clamp(22px, min(4cqw, 6.5cqh), 44px);
         }
         .result-sub:empty { display: none; }
+        #endTitle { font-size: clamp(28px, min(6cqw, 9cqh), 64px); }
         .result-sub .num {
             display: inline-block; min-width: 1.4em; margin: 0 .1em; padding: 0 .25em;
             background: #fde047; color: #dc2626; border: 3px solid #f59e0b; border-radius: .35em; line-height: 1.15;
@@ -229,10 +289,13 @@
         @keyframes drift { from { transform: translateX(-20vw); } to { transform: translateX(120vw); } }
     </style>
 </head>
-<body>
+<body class="nq">
 <div id="app">
     <header>
-        <div class="brand"><span id="secretTap">Chiến</span> sĩ nhí diệt muỗi</div>
+        <div class="brandwrap">
+            <div class="brand"><span id="secretTap">Món</span> quà yêu <span id="teacherTap">thương</span></div>
+            <div class="gchip" id="groupChip">Nhóm <b id="groupChipNum"></b></div>
+        </div>
         <div class="tools">
             <button class="tool" id="soundBtn" title="Bật/tắt âm thanh" onclick="toggleSound()">
                 <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="soundWaves" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path id="soundOff" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg>
@@ -243,15 +306,56 @@
         </div>
     </header>
 
-    <div id="question">Hãy diệt con muỗi chứa phép tính có kết quả bằng <span class="target" id="targetNum">4</span></div>
+    <div id="question">Hãy chọn món quà có phép tính bằng <span class="target" id="targetNum">4</span></div>
 
     <main id="field">
         <div id="toast"></div>
 
-        <div id="startScreen" class="overlay show">
+        <div id="groupScreen" class="overlay show">
+            <div class="panel group-panel">
+                <h2>Chọn nhóm của các bạn</h2>
+                <div class="group-grid">
+                    <button type="button" id="nhom-1" class="grp" onclick="selectGroup(1)"><small>NHÓM</small><b>1</b></button>
+                    <button type="button" id="nhom-2" class="grp" onclick="selectGroup(2)"><small>NHÓM</small><b>2</b></button>
+                    <button type="button" id="nhom-3" class="grp" onclick="selectGroup(3)"><small>NHÓM</small><b>3</b></button>
+                    <button type="button" id="nhom-4" class="grp" onclick="selectGroup(4)"><small>NHÓM</small><b>4</b></button>
+                    <button type="button" id="nhom-5" class="grp" onclick="selectGroup(5)"><small>NHÓM</small><b>5</b></button>
+                    <button type="button" id="nhom-6" class="grp" onclick="selectGroup(6)"><small>NHÓM</small><b>6</b></button>
+                    <button type="button" id="nhom-7" class="grp" onclick="selectGroup(7)"><small>NHÓM</small><b>7</b></button>
+                    <button type="button" id="nhom-8" class="grp" onclick="selectGroup(8)"><small>NHÓM</small><b>8</b></button>
+                    <button type="button" id="nhom-9" class="grp" onclick="selectGroup(9)"><small>NHÓM</small><b>9</b></button>
+                    <button type="button" id="nhom-10" class="grp" onclick="selectGroup(10)"><small>NHÓM</small><b>10</b></button>
+                    <button type="button" id="nhom-11" class="grp" onclick="selectGroup(11)"><small>NHÓM</small><b>11</b></button>
+                    <button type="button" id="nhom-12" class="grp" onclick="selectGroup(12)"><small>NHÓM</small><b>12</b></button>
+                    <button type="button" id="nhom-13" class="grp" onclick="selectGroup(13)"><small>NHÓM</small><b>13</b></button>
+                    <button type="button" id="nhom-14" class="grp" onclick="selectGroup(14)"><small>NHÓM</small><b>14</b></button>
+                    <button type="button" id="nhom-15" class="grp" onclick="selectGroup(15)"><small>NHÓM</small><b>15</b></button>
+                    <button type="button" id="nhom-16" class="grp" onclick="selectGroup(16)"><small>NHÓM</small><b>16</b></button>
+                    <button type="button" id="nhom-17" class="grp" onclick="selectGroup(17)"><small>NHÓM</small><b>17</b></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="teacherScreen" class="overlay">
+            <div class="panel teacher-panel">
+                <div class="t-head">
+                    <h2>Kết quả các nhóm</h2>
+                    <div class="t-sum" id="tSummary"></div>
+                </div>
+                <div class="t-bar">
+                    <button type="button" class="tbtn" id="tFetch" onclick="fetchResults()">Lấy kết quả</button>
+                    <button type="button" class="tbtn red" id="tReset" onclick="resetResults()">Xóa hết kết quả</button>
+                    <button type="button" class="tbtn gray" onclick="backToGroupSelect()">Quay lại</button>
+                </div>
+                <div class="t-status" id="tStatus"></div>
+                <div class="t-grid" id="tGrid"></div>
+            </div>
+        </div>
+
+        <div id="startScreen" class="overlay">
             <div class="start-card">
                 <div class="start-pic">
-                    <img id="startImg" class="start-bg" alt="Các chiến sĩ nhí đuổi muỗi" onerror="this.style.display='none'">
+                    <img id="startImg" class="start-bg" alt="Món quà yêu thương" onerror="this.style.display='none'">
                     <button class="btn start-btn" onclick="startGame()">BẮT ĐẦU</button>
                 </div>
             </div>
@@ -259,13 +363,12 @@
 
         <div id="endScreen" class="overlay">
             <div class="panel">
+                <div class="result-msg" id="endTitle">Hoàn thành!</div>
                 <div class="result-stars" id="endStars"></div>
                 <div class="result-sub" id="endSub"></div>
             </div>
         </div>
     </main>
-
-    </div>
 </div>
 
 <script>
@@ -342,61 +445,59 @@
         const m = String(raw).replace(/[−–—]/g, '-').match(/^\s*(\d+)\s*([+-])\s*(\d+)\s*$/);
         if (!m) { console.warn('Phép tính không hợp lệ, đã bỏ qua:', raw); return; }   // tránh làm hỏng cả trò chơi khi gõ sai
         const a = Number(m[1]), b = Number(m[3]);
-        items.push({ text: `${a} ${m[2] === '-' ? '−' : '+'} ${b}`, value: m[2] === '-' ? a - b : a + b });
+        items.push({ text: `${a} ${m[2] === '-' ? '−' : '+'} ${b}`, value: m[2] === '-' ? a - b : a + b, img: GIFT_IMGS[items.length % GIFT_IMGS.length] });
     });
 
     // ===================== Trạng thái =====================
     const field = document.getElementById('field');
     const $ = id => document.getElementById(id);
     const rand = (a, b) => a + Math.random() * (b - a);
-    let mosquitoes = [];
-    const totalCorrect = items.filter(i => i.value === TARGET).length;   // số con muỗi đúng cần diệt
+    let gifts = [];
+    const totalCorrect = items.filter(i => i.value === TARGET).length;   // số món quà đúng cần chọn
     let correct = 0, wrong = 0;
     let playing = false, locked = true, lastT = 0, gameId = 0;
+    let currentGroup = null;   // nhóm đang chơi (1..17), dùng cho chức năng hiện kết quả tổng sau này
+    const GIFT_ASPECT = 0.75;   // ảnh quà đều là 640x480
 
-    function mosquitoSize() {
+    function giftSize() {
         const W = field.clientWidth, H = field.clientHeight;
-        return Math.max(96, Math.min(230, Math.min(W * 0.17, H * 0.36)));
+        return Math.max(110, Math.min(270, Math.min(W * 0.2, H * 0.42)));
     }
 
-    function makeMosquito(item, col, row, cols, rows) {
-        const W = field.clientWidth, H = field.clientHeight, w = mosquitoSize();
+    function makeGift(item, col, row, cols, rows) {
+        const W = field.clientWidth, H = field.clientHeight, w = giftSize(), h = w * GIFT_ASPECT;
         const el = document.createElement('div');
-        el.className = 'muoi';
+        el.className = 'gift';
         el.style.setProperty('--w', w + 'px');
         el.style.width = w + 'px';
-        el.innerHTML = `<div class="muoi-inner"><img alt="" draggable="false"><span class="calc"></span></div>`;
-        const inner = el.firstChild, img = inner.querySelector('img'), calc = inner.querySelector('.calc');
+        el.innerHTML = `<div class="gift-inner"><img alt="" draggable="false"><span class="tag"></span></div>`;
+        const inner = el.firstChild, img = inner.querySelector('img');
         img.addEventListener('error', () => inner.classList.add('noimg'));
-        img.src = MOSQUITO_IMG;
-        calc.textContent = item.text;
-        calc.style.left = LABEL_BOX.left + '%'; calc.style.top = LABEL_BOX.top + '%';
-        calc.style.width = LABEL_BOX.width + '%'; calc.style.height = LABEL_BOX.height + '%';
+        img.src = item.img;
+        inner.querySelector('.tag').textContent = item.text;
         field.appendChild(el);
 
         const cw = W / cols, ch = H / rows;
-        const x = Math.max(0, Math.min(W - w, col * cw + (cw - w) / 2 + rand(-cw * .12, cw * .12)));
-        const y = Math.max(0, Math.min(H - w, row * ch + (ch - w) / 2 + rand(-ch * .1, ch * .1)));
-        const speed = Math.max(55, Math.min(110, W * 0.06)) * MOSQUITO_SPEED * rand(.8, 1.2);
+        const x = Math.max(0, Math.min(W - w, col * cw + (cw - w) / 2 + rand(-cw * .1, cw * .1)));
+        const y = Math.max(0, Math.min(H - h, row * ch + (ch - h) / 2 + rand(-ch * .1, ch * .1)));
+        const speed = Math.max(55, Math.min(110, W * 0.06)) * GIFT_SPEED * rand(.8, 1.2);
         const ang = rand(0, Math.PI * 2);
-        return { el, item, x, y, w, speed, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, alive: true };
+        return { el, item, x, y, w, h, speed, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, alive: true };
     }
 
     // ===================== Luồng game =====================
-    let assetsDone = false;
     function startGame() {
-        if (!assetsDone) return;   // ảnh con muỗi chưa tải xong
         gameId++;
         $('startScreen').classList.remove('show');
         $('endScreen').classList.remove('show');
-        mosquitoes.forEach(m => m.el.remove()); mosquitoes = [];
+        gifts.forEach(m => m.el.remove()); gifts = [];
         correct = 0; wrong = 0; playing = true;
         startMusic();
         if (soundOn) tone(1, .01, 'sine', 0, .0001);   // đánh thức âm thanh trên trình duyệt
 
         const list = items.slice().sort(() => Math.random() - 0.5);
         const cols = list.length <= 4 ? 2 : 3, rows = Math.ceil(list.length / cols);
-        list.forEach((item, i) => mosquitoes.push(makeMosquito(item, i % cols, Math.floor(i / cols), cols, rows)));
+        list.forEach((item, i) => gifts.push(makeGift(item, i % cols, Math.floor(i / cols), cols, rows)));
         locked = false;
     }
 
@@ -417,42 +518,167 @@
         return `<path class="ray${k % 2 ? ' b' : ''}" pathLength="1" d="M${f(50 + r1 * Math.cos(a))} ${f(53 + r1 * Math.sin(a))} L${f(50 + r2 * Math.cos(a))} ${f(53 + r2 * Math.sin(a))}"/>`;
     }).join('');
     function showResult() {
-        mosquitoes.forEach(m => m.el.remove()); mosquitoes = [];
+        gifts.forEach(m => m.el.remove()); gifts = [];
         $('toast').classList.remove('show');
         const stars = wrong <= STARS_3_MAX_WRONG ? 3 : wrong <= STARS_2_MAX_WRONG ? 2 : 1;
+        recordResult(stars);
         const box = $('endStars');
         box.style.setProperty('--rd', (0.4 + (stars - 1) * 0.9 + 1.0) + 's');   // tia sáng chỉ tỏa ra sau khi sao cuối cùng đã hiện xong
         box.innerHTML = [0, 1, 2].map(i => {
             const on = i < stars;
             return `<div class="st ${on ? 'on' : 'off'}${i === 1 ? ' mid' : ''}" style="--d:${(0.4 + i * 0.9).toFixed(2)}s"><svg viewBox="0 0 100 100" aria-hidden="true">${on ? `<g class="rays">${RAYS}</g>` : ''}<path class="star" d="${STAR_PATH}"/></svg></div>`;
         }).join('');
-        $('endSub').innerHTML = wrong > 0 ? `Nhầm <span class="num">${wrong}</span> con` : '';
+        $('endSub').innerHTML = wrong > 0 ? `Nhầm <span class="num">${wrong}</span> món quà` : '';
         $('endScreen').classList.add('show');
         stopMusic();
     }
 
-    // Cơ chế ẩn cho giáo viên: chạm nhanh 3 lần vào chữ "Chiến" trên thanh tiêu đề để quay về màn hình bắt đầu
-    function backToStart() {
-        gameId++; locked = true; playing = false;
-        mosquitoes.forEach(m => m.el.remove()); mosquitoes = [];
+    // Chọn nhóm xong thì sang màn hình bắt đầu (hiện tên nhóm trên thanh tiêu đề và câu hỏi)
+    function selectGroup(n) {
+        currentGroup = n;
+        $('groupChipNum').textContent = n;
+        $('groupChip').classList.add('show');
+        document.body.classList.remove('nq');
+        $('groupScreen').classList.remove('show');
+        $('startScreen').classList.add('show');
+    }
+
+    // Cơ chế ẩn cho giáo viên: chạm nhanh 3 lần vào chữ "Món" trên thanh tiêu đề để quay về màn hình chọn nhóm
+    function backToGroupSelect() {
+        gameId++; locked = true; playing = false; currentGroup = null;
+        gifts.forEach(m => m.el.remove()); gifts = [];
         $('toast').classList.remove('show');
         stopMusic();
-        $('endScreen').classList.remove('show');
-        $('startScreen').classList.add('show');
+        ['endScreen', 'startScreen', 'teacherScreen'].forEach(id => $(id).classList.remove('show'));
+        $('groupChip').classList.remove('show');
+        document.body.classList.add('nq');
+        $('groupScreen').classList.add('show');
     }
     (function () {
         let taps = 0, timer = null;
         $('secretTap').addEventListener('click', () => {
             taps++; clearTimeout(timer);
-            if (taps >= 3) { taps = 0; backToStart(); return; }
+            if (taps >= 3) { taps = 0; backToGroupSelect(); return; }
             timer = setTimeout(() => { taps = 0; }, 700);
         });
     })();
 
+    // ===================== Lưu kết quả các nhóm =====================
+    // Luôn lưu một bản trên máy này; nếu có APPS_SCRIPT_URL thì gửi thêm lên Google Sheet (có hàng đợi gửi lại khi mất mạng).
+    // Mỗi nhóm chỉ có một kết quả: nhóm chơi lại thì ghi đè kết quả cũ.
+    const LS_RESULTS = 'mqyt.results.v1', LS_QUEUE = 'mqyt.queue.v1';
+    function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    function recordResult(stars) {
+        if (!currentGroup) return;
+        const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), group: currentGroup, stars, wrong, time: Date.now() };
+        const local = lsGet(LS_RESULTS, {});
+        local[currentGroup] = { group: currentGroup, stars, wrong, time: rec.time };
+        lsSet(LS_RESULTS, local);
+        if (APPS_SCRIPT_URL) { const q = lsGet(LS_QUEUE, []); q.push(rec); lsSet(LS_QUEUE, q); flushQueue(); }
+    }
+
+    let flushing = false;
+    async function flushQueue() {   // gửi các kết quả chưa gửi; trả về true nếu đã gửi được ít nhất một kết quả
+        if (!APPS_SCRIPT_URL || flushing) return false;
+        flushing = true;
+        let sent = false;
+        try {
+            let q = lsGet(LS_QUEUE, []);
+            while (q.length) {
+                const rec = q[0];
+                await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'save' }, rec)) });
+                q = lsGet(LS_QUEUE, []).filter(x => x.id !== rec.id);
+                lsSet(LS_QUEUE, q);
+                sent = true;
+            }
+        } catch (e) { /* mất mạng: giữ lại trong hàng đợi, lần sau gửi tiếp */ }
+        flushing = false;
+        return sent;
+    }
+    window.addEventListener('online', flushQueue);
+    flushQueue();
+
+    // ===================== Màn hình kết quả của giáo viên =====================
+    // Ở màn hình chọn nhóm, chạm nhanh 3 lần vào chữ "thương" trên thanh tiêu đề để mở
+    function openTeacher() {
+        $('groupScreen').classList.remove('show');
+        $('teacherScreen').classList.add('show');
+        setStatus('');
+        renderResults(APPS_SCRIPT_URL ? {} : lsGet(LS_RESULTS, {}), !!APPS_SCRIPT_URL);   // có Google Sheet: bấm "Lấy kết quả" để tải về
+    }
+    (function () {
+        let taps = 0, timer = null;
+        $('teacherTap').addEventListener('click', () => {
+            if (!$('groupScreen').classList.contains('show')) { taps = 0; return; }
+            taps++; clearTimeout(timer);
+            if (taps >= 3) { taps = 0; openTeacher(); return; }
+            timer = setTimeout(() => { taps = 0; }, 700);
+        });
+    })();
+
+    function setStatus(text) { const e = $('tStatus'); e.textContent = text || ''; e.className = 't-status' + (text ? ' err' : ''); }   // chỉ dùng để báo lỗi
+    function setBusy(b) { $('tFetch').disabled = b; $('tReset').disabled = b; }
+
+    function renderResults(map, notLoaded) {
+        const mini = on => `<svg viewBox="0 0 100 100" class="${on ? 'on' : ''}"><path d="${STAR_PATH}"/></svg>`;
+        let played = 0; const count = { 1: 0, 2: 0, 3: 0 };
+        let html = '';
+        for (let n = 1; n <= NUM_GROUPS; n++) {
+            const r = map[n];
+            if (r) {
+                played++; count[r.stars] = (count[r.stars] || 0) + 1;
+                html += `<div class="tc done s${r.stars}" id="kq-nhom-${n}"><span class="n">Nhóm ${n}</span><div class="stars">${mini(r.stars >= 1)}${mini(r.stars >= 2)}${mini(r.stars >= 3)}</div>`
+                      + `<span class="w">Nhầm ${r.wrong} món quà</span></div>`;
+            } else {
+                html += `<div class="tc" id="kq-nhom-${n}"><span class="n">Nhóm ${n}</span><div class="stars"></div><span class="w">${notLoaded ? '—' : 'Chưa chơi'}</span></div>`;
+            }
+        }
+        $('tGrid').innerHTML = html;
+        $('tSummary').textContent = notLoaded ? '' : `Đã chơi ${played}/${NUM_GROUPS} nhóm · 3 sao: ${count[3]} · 2 sao: ${count[2]} · 1 sao: ${count[1]}`;
+    }
+
+    async function fetchResults() {
+        if (!APPS_SCRIPT_URL) { renderResults(lsGet(LS_RESULTS, {})); setStatus(''); return; }
+        setBusy(true); setStatus('');
+        try {
+            if (await flushQueue()) await new Promise(r => setTimeout(r, 800));   // chờ ghi xong kết quả vừa gửi
+            const res = await fetch(`${APPS_SCRIPT_URL}?action=get&t=${Date.now()}`);
+            const d = await res.json();
+            if (!d.ok) throw new Error(d.error);
+            const map = {}; (d.results || []).forEach(r => { map[r.group] = r; });
+            renderResults(map);
+        } catch (e) { setStatus('Không lấy được kết quả. Hãy kiểm tra mạng.'); }
+        finally { setBusy(false); }
+    }
+
+    let resetTimer = null;
+    async function resetResults() {   // bấm 2 lần liên tiếp mới xóa để tránh bấm nhầm
+        const btn = $('tReset');
+        if (!resetTimer) {
+            btn.textContent = 'Bấm lần nữa để xóa hết';
+            resetTimer = setTimeout(() => { resetTimer = null; btn.textContent = 'Xóa hết kết quả'; }, 4000);
+            return;
+        }
+        clearTimeout(resetTimer); resetTimer = null; btn.textContent = 'Xóa hết kết quả';
+        if (APPS_SCRIPT_URL) {
+            setBusy(true); setStatus('');
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reset' }) });
+                const d = await res.json();
+                if (!d.ok) throw new Error(d.error);
+            } catch (e) { setStatus('Không xóa được. Hãy kiểm tra mạng.'); return; }
+            finally { setBusy(false); }
+        }
+        lsSet(LS_RESULTS, {}); lsSet(LS_QUEUE, []);
+        renderResults({});
+    }
+
     // Chặn thu phóng bằng hai ngón tay trên Safari/iPad (các em chạm nhầm làm vỡ bố cục)
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
 
-    // ===================== Đập muỗi =====================
+    // ===================== Chọn món quà =====================
     let toastUntil = 0;
     function showToast(text) {
         const t = $('toast'); t.textContent = text; t.classList.add('show');
@@ -472,11 +698,11 @@
         if (locked) return;
         const r = field.getBoundingClientRect();
         const px = e.clientX - r.left, py = e.clientY - r.top;
-        // chọn con muỗi gần điểm chạm nhất
+        // chọn món quà gần điểm chạm nhất
         let best = null, bestD = 1;
-        for (const m of mosquitoes) {
+        for (const m of gifts) {
             if (!m.alive) continue;
-            const dx = (px - (m.x + m.w / 2)) / (m.w * 0.5), dy = (py - (m.y + m.w * 0.5)) / (m.w * 0.48);
+            const dx = (px - (m.x + m.w / 2)) / (m.w * 0.5), dy = (py - (m.y + m.h / 2)) / (m.h * 0.52);
             const d = Math.max(Math.abs(dx), Math.abs(dy));
             if (d < bestD) { bestD = d; best = m; }
         }
@@ -484,9 +710,9 @@
     });
 
     function swat(m) {
-        const cx = m.x + m.w / 2, cy = m.y + m.w / 2;
+        const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
         const ok = m.item.value === TARGET;
-        m.alive = false;                       // đúng hay sai, con muỗi đều biến mất
+        m.alive = false;                       // đúng hay sai, món quà đều biến mất
         m.el.classList.add('gone');
         setTimeout(() => m.el.remove(), 700);
         if (ok) {
@@ -500,14 +726,14 @@
             showToast(`Chưa đúng: ${m.item.text} = ${m.item.value}. Các bạn cẩn thận hơn nhé!`);
             sfx.wrong();
         }
-        if (correct >= totalCorrect) endGame();   // diệt hết muỗi đúng thì kết thúc
+        if (correct >= totalCorrect) endGame();   // chọn hết món quà đúng thì kết thúc
     }
 
-    // ===================== Muỗi bay =====================
+    // ===================== Các món quà trôi =====================
     function tick(t) {
         const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
         const W = field.clientWidth, H = field.clientHeight;
-        const live = mosquitoes.filter(m => m.alive);
+        const live = gifts.filter(m => m.alive);
         for (const m of live) {   // đổi hướng nhẹ nhàng
             const rot = (Math.random() - 0.5) * 2.2 * dt, c = Math.cos(rot), s = Math.sin(rot);
             const vx = m.vx * c - m.vy * s, vy = m.vx * s + m.vy * c;
@@ -516,7 +742,7 @@
         // đẩy nhau ra để không chồng lên nhau
         for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
             const a = live[i], b = live[j];
-            const dx = b.x - a.x, dy = b.y - a.y, min = a.w * 0.82, d = Math.hypot(dx, dy) || 1;
+            const dx = b.x - a.x, dy = b.y - a.y, min = a.w * 0.78, d = Math.hypot(dx, dy) || 1;
             if (d < min) {
                 const ux = dx / d, uy = dy / d, over = (min - d) / 2;
                 a.x -= ux * over; a.y -= uy * over; b.x += ux * over; b.y += uy * over;
@@ -528,7 +754,7 @@
             const sp = Math.hypot(m.vx, m.vy) || 1, k = m.speed / sp;   // giữ tốc độ không đổi
             m.vx *= k; m.vy *= k;
             m.x += m.vx * dt; m.y += m.vy * dt;
-            const maxX = Math.max(0, W - m.w), maxY = Math.max(0, H - m.w * 0.95);
+            const maxX = Math.max(0, W - m.w), maxY = Math.max(0, H - m.h);
             if (m.x < 0) { m.x = 0; m.vx = Math.abs(m.vx); } else if (m.x > maxX) { m.x = maxX; m.vx = -Math.abs(m.vx); }
             if (m.y < 0) { m.y = 0; m.vy = Math.abs(m.vy); } else if (m.y > maxY) { m.y = maxY; m.vy = -Math.abs(m.vy); }
             m.el.style.transform = `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px)`;
@@ -537,17 +763,12 @@
     }
 
     window.addEventListener('resize', () => {
-        const w = mosquitoSize();
-        mosquitoes.forEach(m => { m.w = w; m.el.style.width = w + 'px'; m.el.style.setProperty('--w', w + 'px'); });
+        const w = giftSize();
+        gifts.forEach(m => { m.w = w; m.h = w * GIFT_ASPECT; m.el.style.width = w + 'px'; m.el.style.setProperty('--w', w + 'px'); });
     });
 
     // ===================== Khởi tạo =====================
     if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('fsBtn').style.display = 'none';   // trình duyệt không hỗ trợ (ví dụ iPhone)
-    (function () {   // nút BẮT ĐẦU chờ ảnh tải xong
-        const btn = document.querySelector('.start-btn');
-        btn.disabled = true; btn.textContent = 'ĐANG TẢI...';
-        assetsReady.then(() => { assetsDone = true; btn.disabled = false; btn.textContent = 'BẮT ĐẦU'; });
-    })();
     $('targetNum').textContent = TARGET;
     $('startImg').src = START_IMG;
     for (let i = 0; i < 4; i++) {   // vài đám mây trang trí
