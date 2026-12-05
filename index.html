@@ -5,18 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Món quà yêu thương</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2316a34a%22/%3E%3Cpath d=%22M32 26C20 26 17 12 26 12c5 0 6 8 6 14z%22 fill=%22%23fde047%22 stroke=%22%23f59e0b%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M32 26c12 0 15-14 6-14-5 0-6 8-6 14z%22 fill=%22%23fde047%22 stroke=%22%23f59e0b%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2214%22 y=%2233%22 width=%2236%22 height=%2222%22 rx=%223%22 fill=%22%23f97316%22/%3E%3Crect x=%2210%22 y=%2226%22 width=%2244%22 height=%2210%22 rx=%223%22 fill=%22%23fb923c%22/%3E%3Crect x=%2229%22 y=%2226%22 width=%226%22 height=%2229%22 fill=%22%23fde047%22/%3E%3C/svg%3E">
-    <meta name="theme-color" content="#16a34a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Món quà">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <!-- Phông chữ tải nền (không chặn hiển thị khi mạng yếu); chưa tải được thì dùng phông hệ thống. Đường dẫn phải khớp FONT_CSS trong sw.js -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" crossorigin media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet"></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 
     <!-- =====================================================================
          CẤU HÌNH NHẠC NỀN  (sửa ngay tại đây)
@@ -26,7 +15,7 @@
          Để trống "" nếu không muốn dùng nhạc nền.
          ===================================================================== -->
     <script>
-        const BACKGROUND_MUSIC_SRC = "background-music.mp3";      // <-- GẮN FILE MP3 VÀO ĐÂY
+        const BACKGROUND_MUSIC_SRC = "nhac-nen-v2.mp3";      // <-- GẮN FILE MP3 VÀO ĐÂY
         const BACKGROUND_MUSIC_VOLUME = 0.4;  // Âm lượng nhạc nền: 0.0 (tắt) -> 1.0 (to nhất)
 
         // ===== CẤU HÌNH TRÒ CHƠI (sửa ngay tại đây) =====
@@ -37,7 +26,7 @@
         // ===== LƯU KẾT QUẢ CÁC NHÓM =====
         // Dán đường dẫn "ứng dụng web" của Google Apps Script vào đây (xem hướng dẫn trong file apps-script.gs).
         // Để trống "" = chỉ lưu kết quả trên chính máy này (dùng khi chạy thử).
-        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKffGVPxbHke5BHOvxwSUjVb4QLp_igLNrkWRCz6NrzExm48RDl2OQEh7_6PsHBDS1fQ/exec";
+        const APPS_SCRIPT_URL = "";
         const NUM_GROUPS = 17;             // Số nhóm (khớp với các nút nhom-1 ... nhom-17)
         const TOAST_MS = 3800;             // Thời gian hiện thông báo "Chưa đúng..." (mili giây)
         const STARS_3_MAX_WRONG = 0;       // Nhầm tối đa bao nhiêu món quà để được 3 sao (0 = không nhầm món nào)
@@ -63,7 +52,6 @@
         header {
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
             padding: 6px 14px; background: #16a34a; color: #fff;
-            padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
             box-shadow: 0 3px 0 #15803d; z-index: 5;
         }
         .brand { font-weight: 900; font-size: clamp(18px, 2.4vw, 30px); letter-spacing: .5px; white-space: nowrap; }
@@ -155,6 +143,9 @@
             font-weight: 900; font-size: clamp(14px, 1.9vw, 24px);
         }
         .gchip.show { display: block; }
+        .gchip.teacher { align-items: center; gap: .35em; padding: 3px 18px 3px 14px; }   /* cùng kiểu với badge Nhóm x */
+        .gchip.teacher.show { display: flex; }
+        .gchip.teacher svg { width: 1.15em; height: 1.15em; fill: none; stroke: #fde047; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
         .gchip b { color: #fde047; font-size: 1.2em; margin-left: .1em; }
 
         /* ---------- Màn hình kết quả của giáo viên ---------- */
@@ -167,7 +158,7 @@
         .t-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
         .teacher-panel h2 { margin: 0; font-size: clamp(22px, 3vw, 36px); }
         .t-sum { font-weight: 800; color: #475569; font-size: clamp(13px, 1.5vw, 18px); }
-        .t-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 16px; }
+        .t-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 10px; }
         .tbtn {
             --c: #16a34a; --d: #15803d; border: 0; border-radius: 12px; padding: 9px 16px; font: inherit; font-weight: 900; color: #fff; cursor: pointer;
             background: var(--c); box-shadow: 0 4px 0 var(--d); font-size: clamp(14px, 1.5vw, 18px);
@@ -175,7 +166,8 @@
         .tbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--d); }
         .tbtn:disabled { opacity: .55; cursor: default; }
         .tbtn.red { --c: #dc2626; --d: #991b1b; }
-        .tbtn.gray { --c: #64748b; --d: #475569; margin-left: auto; }
+        .tbtn.gray { --c: #64748b; --d: #475569; }
+        #tReset { margin-left: auto; }
         .t-status:empty { display: none; }
         .t-status { margin-bottom: 6px; font-weight: 800; font-size: clamp(13px, 1.4vw, 17px); color: #64748b; }
         .t-status.err { color: #dc2626; }
@@ -307,11 +299,9 @@
         <div class="brandwrap">
             <div class="brand"><span id="secretTap">Món</span> quà yêu <span id="teacherTap">thương</span></div>
             <div class="gchip" id="groupChip">Nhóm <b id="groupChipNum"></b></div>
+            <div class="gchip teacher" id="teacherChip"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.2"/><path d="M22 9v6"/></svg>Giáo viên</div>
         </div>
         <div class="tools">
-            <button class="tool" id="soundBtn" title="Bật/tắt âm thanh" onclick="toggleSound()">
-                <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="soundWaves" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path id="soundOff" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg>
-            </button>
             <button class="tool" id="fsBtn" title="Toàn màn hình" onclick="toggleFullscreen()">
                 <svg viewBox="0 0 24 24"><path id="fsExpand" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path id="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg>
             </button>
@@ -355,9 +345,9 @@
                     <div class="t-sum" id="tSummary"></div>
                 </div>
                 <div class="t-bar">
-                    <button type="button" class="tbtn" id="tFetch" onclick="fetchResults()">Lấy kết quả</button>
-                    <button type="button" class="tbtn red" id="tReset" onclick="resetResults()">Xóa hết kết quả</button>
+                    <button type="button" class="tbtn" id="tStart" onclick="toggleSession()">Bắt đầu</button>
                     <button type="button" class="tbtn gray" onclick="backToGroupSelect()">Quay lại</button>
+                    <button type="button" class="tbtn red" id="tReset" onclick="resetResults()">Xóa hết kết quả</button>
                 </div>
                 <div class="t-status" id="tStatus"></div>
                 <div class="t-grid" id="tGrid"></div>
@@ -367,7 +357,7 @@
         <div id="startScreen" class="overlay">
             <div class="start-card">
                 <div class="start-pic">
-                    <img id="startImg" class="start-bg" alt="Món quà yêu thương">
+                    <img id="startImg" class="start-bg" alt="Món quà yêu thương" onerror="this.style.display='none'">
                     <button class="btn start-btn" onclick="startGame()">BẮT ĐẦU</button>
                 </div>
             </div>
@@ -392,7 +382,7 @@
     function startMusic() {
         if (!BACKGROUND_MUSIC_SRC || !soundOn) return;
         try {
-            if (!bgMusic) { bgMusic = new Audio(BACKGROUND_MUSIC_SRC); bgMusic.preload = 'auto'; bgMusic.loop = true; }
+            if (!bgMusic) { bgMusic = new Audio(BACKGROUND_MUSIC_SRC); bgMusic.loop = true; }
             bgMusic.volume = Math.max(0, Math.min(1, BACKGROUND_MUSIC_VOLUME));
             try { bgMusic.currentTime = 0; } catch (e) {}
             const pr = bgMusic.play();
@@ -401,16 +391,6 @@
     }
     function stopMusic() {
         if (bgMusic) { try { bgMusic.pause(); } catch (e) {} }
-    }
-    function toggleSound() {
-        soundOn = !soundOn;
-        $('soundWaves').style.display = soundOn ? '' : 'none';
-        $('soundOff').style.display = soundOn ? 'none' : '';
-        if (!soundOn) stopMusic();
-        else if (playing) {   // bật lại âm thanh giữa ván: tạo/phát nhạc nền tiếp
-            if (!bgMusic) startMusic();
-            else { try { const p = bgMusic.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-        }
     }
     function tone(freq, dur, type, delay, gain) {
         if (!soundOn) return;
@@ -484,7 +464,8 @@
         el.style.width = w + 'px';
         el.innerHTML = `<div class="gift-inner"><img alt="" draggable="false"><span class="tag"></span></div>`;
         const inner = el.firstChild, img = inner.querySelector('img');
-        loadWithRetry(img, item.img, () => inner.classList.add('noimg'));
+        img.addEventListener('error', () => inner.classList.add('noimg'));
+        img.src = item.img;
         inner.querySelector('.tag').textContent = item.text;
         field.appendChild(el);
 
@@ -502,8 +483,7 @@
         $('startScreen').classList.remove('show');
         $('endScreen').classList.remove('show');
         gifts.forEach(m => m.el.remove()); gifts = [];
-        correct = 0; wrong = 0; playing = true;
-        startMusic();
+        correct = 0; wrong = 0; playing = true;   // học sinh chơi không có nhạc nền: nhạc chỉ do giáo viên bật ở màn hình giáo viên
         if (soundOn) tone(1, .01, 'sine', 0, .0001);   // đánh thức âm thanh trên trình duyệt
 
         const list = items.slice().sort(() => Math.random() - 0.5);
@@ -541,7 +521,6 @@
         }).join('');
         $('endSub').innerHTML = wrong > 0 ? `Nhầm <span class="num">${wrong}</span> món quà` : '';
         $('endScreen').classList.add('show');
-        stopMusic();
     }
 
     // Chọn nhóm xong thì sang màn hình bắt đầu (hiện tên nhóm trên thanh tiêu đề và câu hỏi)
@@ -562,6 +541,8 @@
         stopMusic();
         ['endScreen', 'startScreen', 'teacherScreen'].forEach(id => $(id).classList.remove('show'));
         $('groupChip').classList.remove('show');
+        $('teacherChip').classList.remove('show');
+        stopSession(true);
         document.body.classList.add('nq');
         $('groupScreen').classList.add('show');
     }
@@ -590,41 +571,7 @@
         if (APPS_SCRIPT_URL) { const q = lsGet(LS_QUEUE, []); q.push(rec); lsSet(LS_QUEUE, q); flushQueue(); }
     }
 
-    // ----- Công cụ cho mạng yếu -----
-    function fetchTimeout(url, opts, ms) {   // yêu cầu quá hạn thì hủy, tránh treo vô hạn
-        if (typeof AbortController === 'undefined') return fetch(url, opts);
-        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
-        return fetch(url, Object.assign({}, opts, { signal: ctrl.signal })).finally(() => clearTimeout(timer));
-    }
-    async function fetchJSON(url, opts, tries) {   // lấy JSON, thử lại vài lần khi mạng yếu
-        let err;
-        for (let i = 0; i < tries; i++) {
-            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            const timer = ctrl && setTimeout(() => ctrl.abort(), 12000);
-            try {
-                const res = await fetch(url, Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {}));
-                return await res.json();
-            } catch (e) { err = e; }
-            finally { if (timer) clearTimeout(timer); }
-            if (i < tries - 1) await new Promise(r => setTimeout(r, 1200));
-        }
-        throw err;
-    }
-    function loadWithRetry(img, src, onFail, tries) {   // ảnh lỗi do mạng: thử tải lại trước khi bỏ cuộc
-        tries = tries || 3; let n = 0;
-        img.addEventListener('error', () => {
-            if (++n < tries) setTimeout(() => { img.src = src; }, 1200 * n);
-            else if (onFail) onFail();
-        });
-        img.src = src;
-    }
-
-    let flushing = false, retryTimer = null, retryDelay = 5000;
-    function scheduleRetry() {   // còn kết quả chưa gửi được: thử lại sau 5s, 10s, 20s, 30s...
-        if (retryTimer || !lsGet(LS_QUEUE, []).length) return;
-        retryTimer = setTimeout(() => { retryTimer = null; flushQueue(); }, retryDelay);
-        retryDelay = Math.min(retryDelay * 2, 30000);
-    }
+    let flushing = false;
     async function flushQueue() {   // gửi các kết quả chưa gửi; trả về true nếu đã gửi được ít nhất một kết quả
         if (!APPS_SCRIPT_URL || flushing) return false;
         flushing = true;
@@ -633,18 +580,16 @@
             let q = lsGet(LS_QUEUE, []);
             while (q.length) {
                 const rec = q[0];
-                await fetchTimeout(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'save' }, rec)) }, 10000);
+                await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'save' }, rec)) });
                 q = lsGet(LS_QUEUE, []).filter(x => x.id !== rec.id);
                 lsSet(LS_QUEUE, q);
-                sent = true; retryDelay = 5000;
+                sent = true;
             }
-        } catch (e) { /* mạng yếu / mất mạng: giữ trong hàng đợi, tự thử lại */ }
+        } catch (e) { /* mất mạng: giữ lại trong hàng đợi, lần sau gửi tiếp */ }
         flushing = false;
-        scheduleRetry();
         return sent;
     }
     window.addEventListener('online', flushQueue);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) flushQueue(); });
     flushQueue();
 
     // ===================== Màn hình kết quả của giáo viên =====================
@@ -652,6 +597,7 @@
     function openTeacher() {
         $('groupScreen').classList.remove('show');
         $('teacherScreen').classList.add('show');
+        $('teacherChip').classList.add('show');
         setStatus('');
         renderResults(APPS_SCRIPT_URL ? {} : lsGet(LS_RESULTS, {}), !!APPS_SCRIPT_URL);   // có Google Sheet: bấm "Lấy kết quả" để tải về
     }
@@ -666,7 +612,7 @@
     })();
 
     function setStatus(text) { const e = $('tStatus'); e.textContent = text || ''; e.className = 't-status' + (text ? ' err' : ''); }   // chỉ dùng để báo lỗi
-    function setBusy(b) { $('tFetch').disabled = b; $('tReset').disabled = b; }
+    function setBusy(b) { $('tStart').disabled = b; $('tReset').disabled = b; }
 
     function renderResults(map, notLoaded) {
         const mini = on => `<svg viewBox="0 0 100 100" class="${on ? 'on' : ''}"><path d="${STAR_PATH}"/></svg>`;
@@ -686,26 +632,69 @@
         $('tSummary').textContent = notLoaded ? '' : `Đã chơi ${played}/${NUM_GROUPS} nhóm · 3 sao: ${count[3]} · 2 sao: ${count[2]} · 1 sao: ${count[1]}`;
     }
 
-    const LS_LAST = 'mqyt.last.v1';
-    function toMap(list) { const map = {}; (list || []).forEach(r => { map[r.group] = r; }); return map; }
-    async function fetchResults() {
-        if (!APPS_SCRIPT_URL) { renderResults(lsGet(LS_RESULTS, {})); setStatus(''); return; }
-        setBusy(true); setStatus('');
-        try {
-            if (await flushQueue()) await new Promise(r => setTimeout(r, 800));   // chờ ghi xong kết quả vừa gửi
-            const d = await fetchJSON(`${APPS_SCRIPT_URL}?action=get&t=${Date.now()}`, {}, 2);
+    // Lấy kết quả một lần (từ Google Sheet nếu có APPS_SCRIPT_URL, nếu không thì từ máy này)
+    async function loadResults() {
+        if (!APPS_SCRIPT_URL) return lsGet(LS_RESULTS, {});
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=get&t=${Date.now()}`);
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error);
+        const map = {}; (d.results || []).forEach(r => { map[r.group] = r; });
+        return map;
+    }
+
+    // Xóa toàn bộ kết quả (Google Sheet + máy này). Ném lỗi nếu không xóa được trên Google Sheet.
+    async function clearAllResults() {
+        if (APPS_SCRIPT_URL) {
+            const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reset' }) });
+            const d = await res.json();
             if (!d.ok) throw new Error(d.error);
-            lsSet(LS_LAST, { time: Date.now(), results: d.results || [] });
-            renderResults(toMap(d.results));
-        } catch (e) {
-            const last = lsGet(LS_LAST, null);
-            if (last && last.results) {   // mạng yếu: vẫn hiện bản lấy được lần trước, ghi rõ giờ
-                renderResults(toMap(last.results));
-                const hm = new Date(last.time).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-                setStatus(`Mạng yếu, chưa lấy được kết quả mới. Đang hiện kết quả lúc ${hm}. Bấm "Lấy kết quả" để thử lại.`);
-            } else setStatus('Không lấy được kết quả. Hãy kiểm tra mạng rồi bấm "Lấy kết quả" lại.');
         }
-        finally { setBusy(false); }
+        lsSet(LS_RESULTS, {}); lsSet(LS_QUEUE, []);
+        renderResults({});
+    }
+
+    // ----- Bắt đầu / Kết thúc: xóa kết quả cũ, bật nhạc nền, cứ 3 giây lấy kết quả một lần -----
+    const POLL_MS = 3000;
+    let sessionRunning = false, pollTimer = null, polling = false;
+
+    function setStartButton(running) {
+        const b = $('tStart');
+        b.textContent = running ? 'Kết thúc' : 'Bắt đầu';
+        b.classList.toggle('red', running);
+    }
+
+    async function pollOnce() {
+        if (polling || !sessionRunning) return;
+        polling = true;
+        try { const map = await loadResults(); if (sessionRunning) { renderResults(map); setStatus(''); } }
+        catch (e) { if (sessionRunning) setStatus('Không lấy được kết quả. Hãy kiểm tra mạng.'); }
+        polling = false;
+    }
+
+    function stopSession(silent) {   // dừng lấy kết quả và tắt nhạc; trả về nút về "Bắt đầu"
+        clearInterval(pollTimer); pollTimer = null;
+        const was = sessionRunning;
+        sessionRunning = false;
+        stopMusic();
+        setStartButton(false);
+        return was && !silent;
+    }
+
+    async function toggleSession() {
+        if (sessionRunning) {   // Kết thúc
+            stopSession();
+            try { renderResults(await loadResults()); setStatus(''); } catch (e) { /* giữ nguyên kết quả đang hiện */ }
+            return;
+        }
+        setBusy(true); setStatus('');
+        try { await clearAllResults(); }
+        catch (e) { setStatus('Không xóa được kết quả cũ. Hãy kiểm tra mạng.'); setBusy(false); return; }
+        setBusy(false);
+        sessionRunning = true;
+        setStartButton(true);
+        startMusic();
+        pollOnce();
+        pollTimer = setInterval(pollOnce, POLL_MS);
     }
 
     let resetTimer = null;
@@ -717,16 +706,9 @@
             return;
         }
         clearTimeout(resetTimer); resetTimer = null; btn.textContent = 'Xóa hết kết quả';
-        if (APPS_SCRIPT_URL) {
-            setBusy(true); setStatus('');
-            try {
-                const d = await fetchJSON(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reset' }) }, 2);
-                if (!d.ok) throw new Error(d.error);
-            } catch (e) { setStatus('Không xóa được. Hãy kiểm tra mạng.'); return; }
-            finally { setBusy(false); }
-        }
-        lsSet(LS_RESULTS, {}); lsSet(LS_QUEUE, []); lsSet(LS_LAST, null);
-        renderResults({});
+        setBusy(true); setStatus('');
+        try { await clearAllResults(); } catch (e) { setStatus('Không xóa được. Hãy kiểm tra mạng.'); }
+        setBusy(false);
     }
 
     // Chặn thu phóng bằng hai ngón tay trên Safari/iPad (các em chạm nhầm làm vỡ bố cục)
@@ -824,8 +806,7 @@
     // ===================== Khởi tạo =====================
     if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('fsBtn').style.display = 'none';   // trình duyệt không hỗ trợ (ví dụ iPhone)
     $('targetNum').textContent = TARGET;
-    loadWithRetry($('startImg'), START_IMG, () => { $('startImg').style.display = 'none'; });
-    const preloaded = GIFT_IMGS.map(src => { const im = new Image(); im.src = src; return im; });   // tải sẵn ảnh quà trước khi vào ván
+    $('startImg').src = START_IMG;
     for (let i = 0; i < 4; i++) {   // vài đám mây trang trí
         const c = document.createElement('div');
         c.className = 'cloud';
@@ -833,19 +814,6 @@
         field.prepend(c);
     }
     requestAnimationFrame(tick);
-
-    // ===================== Chạy offline & cài ra màn hình chính =====================
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js').then(() => {
-                const warm = () => { const c = navigator.serviceWorker.controller; if (c) c.postMessage('warm'); };   // tải bù ảnh/nhạc còn thiếu
-                navigator.serviceWorker.ready.then(() => { warm(); });
-                navigator.serviceWorker.addEventListener('controllerchange', warm);
-                window.addEventListener('online', warm);
-            }).catch(() => {});
-            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}   // xin giữ dữ liệu, tránh bị xóa
-        });
-    }
 </script>
 </body>
 </html>
