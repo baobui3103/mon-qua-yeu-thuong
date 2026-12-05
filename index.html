@@ -26,8 +26,8 @@
         // ===== LƯU KẾT QUẢ CÁC NHÓM =====
         // Dán đường dẫn "ứng dụng web" của Google Apps Script vào đây (xem hướng dẫn trong file apps-script.gs).
         // Để trống "" = chỉ lưu kết quả trên chính máy này (dùng khi chạy thử).
-        const APPS_SCRIPT_URL = "";
-        const NUM_GROUPS = 17;             // Số nhóm (khớp với các nút nhom-1 ... nhom-17)
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKffGVPxbHke5BHOvxwSUjVb4QLp_igLNrkWRCz6NrzExm48RDl2OQEh7_6PsHBDS1fQ/exec";
+        const NUM_GROUPS = 16;             // Số nhóm (khớp với các nút nhom-1 ... nhom-17)
         const TOAST_MS = 3800;             // Thời gian hiện thông báo "Chưa đúng..." (mili giây)
         const STARS_3_MAX_WRONG = 0;       // Nhầm tối đa bao nhiêu món quà để được 3 sao (0 = không nhầm món nào)
         const STARS_2_MAX_WRONG = 1;       // Nhầm tối đa bao nhiêu món quà để được 2 sao (nhầm nhiều hơn = 1 sao)
@@ -193,7 +193,7 @@
             overflow: auto; padding: clamp(12px, 3cqh, 26px) clamp(14px, 3cqw, 34px);
         }
         .group-panel h2 { margin: 0 0 clamp(8px, 2cqh, 18px); font-size: clamp(22px, min(4cqw, 7cqh), 44px); }
-        .group-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.8cqh, 16px); }
+        .group-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(8px, 1.8cqh, 16px); }
         .grp {
             --c: #f97316; --d: #c2410c;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .05em;
@@ -333,7 +333,6 @@
                     <button type="button" id="nhom-14" class="grp" onclick="selectGroup(14)"><small>NHÓM</small><b>14</b></button>
                     <button type="button" id="nhom-15" class="grp" onclick="selectGroup(15)"><small>NHÓM</small><b>15</b></button>
                     <button type="button" id="nhom-16" class="grp" onclick="selectGroup(16)"><small>NHÓM</small><b>16</b></button>
-                    <button type="button" id="nhom-17" class="grp" onclick="selectGroup(17)"><small>NHÓM</small><b>17</b></button>
                 </div>
             </div>
         </div>
@@ -594,12 +593,18 @@
 
     // ===================== Màn hình kết quả của giáo viên =====================
     // Ở màn hình chọn nhóm, chạm nhanh 3 lần vào chữ "thương" trên thanh tiêu đề để mở
+    let viewSeq = 0;   // đánh số lần mở màn hình giáo viên, để bỏ qua kết quả trả về trễ
     function openTeacher() {
         $('groupScreen').classList.remove('show');
         $('teacherScreen').classList.add('show');
         $('teacherChip').classList.add('show');
         setStatus('');
-        renderResults(APPS_SCRIPT_URL ? {} : lsGet(LS_RESULTS, {}), !!APPS_SCRIPT_URL);   // có Google Sheet: bấm "Lấy kết quả" để tải về
+        const seq = ++viewSeq;
+        renderResults(APPS_SCRIPT_URL ? {} : lsGet(LS_RESULTS, {}), !!APPS_SCRIPT_URL);
+        if (APPS_SCRIPT_URL) {   // lấy ngay kết quả hiện có (chỉ đọc, không xóa gì)
+            loadResults().then(map => { if (seq === viewSeq && !sessionRunning) { renderResults(map); setStatus(''); } })
+                         .catch(e => { if (seq === viewSeq) setStatus(errorText(e)); });
+        }
     }
     (function () {
         let taps = 0, timer = null;
@@ -632,22 +637,40 @@
         $('tSummary').textContent = notLoaded ? '' : `Đã chơi ${played}/${NUM_GROUPS} nhóm · 3 sao: ${count[3]} · 2 sao: ${count[2]} · 1 sao: ${count[1]}`;
     }
 
+    const FETCH_TIMEOUT_MS = 10000;   // một lần gọi quá lâu thì bỏ, để vòng lấy kết quả không bị kẹt
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    async function fetchT(url, opts) {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+        try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
+        finally { clearTimeout(timer); }
+    }
+    function errorText(e) {
+        if (e && e.message === 'not_json') return 'Google không trả về dữ liệu. Hãy đặt quyền truy cập của Apps Script là "Bất kỳ ai" rồi tạo phiên bản triển khai mới.';
+        return 'Không lấy được kết quả. Hãy kiểm tra mạng và đường dẫn Apps Script.';
+    }
+
     // Lấy kết quả một lần (từ Google Sheet nếu có APPS_SCRIPT_URL, nếu không thì từ máy này)
     async function loadResults() {
         if (!APPS_SCRIPT_URL) return lsGet(LS_RESULTS, {});
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=get&t=${Date.now()}`);
-        const d = await res.json();
-        if (!d.ok) throw new Error(d.error);
+        const res = await fetchT(`${APPS_SCRIPT_URL}?action=get&t=${Date.now()}`);
+        let d;
+        try { d = JSON.parse(await res.text()); } catch (e) { throw new Error('not_json'); }   // ví dụ Google trả về trang đăng nhập
+        if (!d.ok) throw new Error(d.error || 'error');
         const map = {}; (d.results || []).forEach(r => { map[r.group] = r; });
         return map;
     }
 
-    // Xóa toàn bộ kết quả (Google Sheet + máy này). Ném lỗi nếu không xóa được trên Google Sheet.
+    // Xóa toàn bộ kết quả (Google Sheet + máy này). Ném lỗi nếu không xóa được.
     async function clearAllResults() {
         if (APPS_SCRIPT_URL) {
-            const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reset' }) });
-            const d = await res.json();
-            if (!d.ok) throw new Error(d.error);
+            const opts = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reset' }) };
+            let done = false;
+            try { const res = await fetchT(APPS_SCRIPT_URL, opts); done = !!JSON.parse(await res.text()).ok; } catch (e) { /* có thể trình duyệt không cho đọc phản hồi: thử cách dưới */ }
+            if (!done) {   // gửi lại không cần đọc phản hồi, rồi kiểm tra bằng cách lấy kết quả
+                await fetchT(APPS_SCRIPT_URL, Object.assign({}, opts, { mode: 'no-cors' }));
+                await sleep(1000);
+                if (Object.keys(await loadResults()).length) throw new Error('reset_failed');
+            }
         }
         lsSet(LS_RESULTS, {}); lsSet(LS_QUEUE, []);
         renderResults({});
@@ -667,8 +690,8 @@
         if (polling || !sessionRunning) return;
         polling = true;
         try { const map = await loadResults(); if (sessionRunning) { renderResults(map); setStatus(''); } }
-        catch (e) { if (sessionRunning) setStatus('Không lấy được kết quả. Hãy kiểm tra mạng.'); }
-        polling = false;
+        catch (e) { if (sessionRunning) setStatus(errorText(e)); }
+        finally { polling = false; }
     }
 
     function stopSession(silent) {   // dừng lấy kết quả và tắt nhạc; trả về nút về "Bắt đầu"
@@ -681,14 +704,15 @@
     }
 
     async function toggleSession() {
+        viewSeq++;
         if (sessionRunning) {   // Kết thúc
             stopSession();
-            try { renderResults(await loadResults()); setStatus(''); } catch (e) { /* giữ nguyên kết quả đang hiện */ }
+            try { renderResults(await loadResults()); setStatus(''); } catch (e) { setStatus(errorText(e)); }
             return;
         }
         setBusy(true); setStatus('');
         try { await clearAllResults(); }
-        catch (e) { setStatus('Không xóa được kết quả cũ. Hãy kiểm tra mạng.'); setBusy(false); return; }
+        catch (e) { setStatus(e && e.message === 'not_json' ? errorText(e) : 'Không xóa được kết quả cũ. Hãy kiểm tra mạng.'); setBusy(false); return; }
         setBusy(false);
         sessionRunning = true;
         setStartButton(true);
